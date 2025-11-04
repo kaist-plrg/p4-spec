@@ -34,11 +34,11 @@ syntax baseTypeIR = primitiveTypeIR | numberTypeIR
 ;;
 
 syntax typeIR
-syntax polyTypeDefIR
+syntax typeDefIR
 
-syntax nameTypeIR = TID tid
+syntax nameTypeIR = `` tid
 
-syntax specializedTypeIR = polyTypeDefIR `< typeIR* >
+syntax specializedTypeIR = typeDefIR `< typeIR* >
 
 syntax namedTypeIR =
   | nameTypeIR
@@ -74,7 +74,7 @@ syntax valueFieldIR = id `= value `;
 
 syntax enumTypeIR =
   | ENUM tid `{ id* }
-  | ENUM tid `# typeIR `{ valueFieldIR* }
+  | ENUM tid `< typeIR > `{ valueFieldIR* }
 
 syntax dataTypeIR =
   | listTypeIR
@@ -90,14 +90,15 @@ syntax dataTypeIR =
 ;;
 
 syntax parameterTypeIR
-syntax routineTypeDefIR
+syntax externMethodTypeDefIR
 
-syntax externObjectTypeIR =
-  EXTERN tid map<rid, routineTypeDefIR>
+syntax externMethodTypeDefIREnv = map<cid, externMethodTypeDefIR>
+
+syntax externObjectTypeIR = EXTERN tid externMethodTypeDefIREnv
 syntax parserObjectTypeIR = PARSER `( parameterTypeIR* )
 syntax controlObjectTypeIR = CONTROL `( parameterTypeIR* )
-syntax packageObjectTypeIR = PACKAGE `< typeIR* >
-syntax tableObjectTypeIR = TABLE tid `# typeIR
+syntax packageObjectTypeIR = PACKAGE `{ typeIR* }
+syntax tableObjectTypeIR = TABLE tid `{ typeIR }
 
 syntax objectTypeIR =
   | externObjectTypeIR
@@ -147,95 +148,3 @@ syntax typeIR =
   | dataTypeIR
   | objectTypeIR
   | synthesizedTypeIR
-
-;;
-;; Type definitions
-;;
-
-syntax monoTypeDefIR = typeIR
-
-syntax polyTypeDefIR = typeIR `< tid* `, tid* >
-
-syntax typeDefIR = monoTypeDefIR | polyTypeDefIR
-
-;;
-;;;; Parameter types
-;;
-
-syntax parameterTypeIR = direction typeIR id value?
-
-;;
-;; Routine types
-;;
-
-syntax actionTypeIR =
-  ACTION `( parameterTypeIR* )
-
-syntax definedFunctionTypeIR =
-  FUNCTION `( parameterTypeIR* ) `-> typeIR
-
-syntax externFunctionTypeIR =
-  EXTERN_FUNCTION `( parameterTypeIR* ) `-> typeIR
-
-syntax functionTypeIR =
-  | definedFunctionTypeIR
-  | externFunctionTypeIR
-
-syntax builtinMethodTypeIR =
-  BUILTIN_METHOD `( parameterTypeIR* ) `-> typeIR
-
-syntax externMethodTypeIR =
-  | EXTERN_METHOD `( parameterTypeIR* ) `-> typeIR
-  | EXTERN_METHOD ABSTRACT `( parameterTypeIR* ) `-> typeIR
-
-syntax parserApplyMethodTypeIR =
-  PARSER_APPLY `( parameterTypeIR* )
-
-syntax controlApplyMethodTypeIR =
-  CONTROL_APPLY `( parameterTypeIR* )
-
-syntax tableApplyMethodTypeIR =
-  TABLE_APPLY `-> typeIR
-
-syntax methodTypeIR =
-  | builtinMethodTypeIR
-  | externMethodTypeIR
-  | parserApplyMethodTypeIR
-  | controlApplyMethodTypeIR
-  | tableApplyMethodTypeIR
-
-syntax routineTypeIR =
-  | actionTypeIR
-  | functionTypeIR
-  | methodTypeIR
-
-;;
-;; Routine type definitions
-;;
-
-syntax monoRoutineTypeDefIR = routineTypeIR
-
-syntax polyRoutineTypeDefIR = routineTypeIR `< tid* `, tid* >
-
-syntax routineTypeDefIR =
-  | monoRoutineTypeDefIR
-  | polyRoutineTypeDefIR
-
-;;
-;;;; Constructor parameter types
-;;
-
-syntax constructorParameterTypeIR = parameterTypeIR
-
-;;
-;; Constructor types
-;;
-
-syntax constructorTypeIR =
-  CONSTRUCTOR `( constructorParameterTypeIR* ) `-> typeIR
-
-;;
-;; Constructor type definitions
-;;
-
-syntax constructorTypeDefIR = constructorTypeIR `< tid* `, tid* >
