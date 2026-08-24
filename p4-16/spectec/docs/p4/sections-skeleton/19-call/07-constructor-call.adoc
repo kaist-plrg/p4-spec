@@ -19,6 +19,10 @@ ${relation-title-source: Constructor_call}
 ${relation-title-prose: Constructor_call}
 ${rulegroup-dispatch-prose: Constructor_call}
 
+// Added
+The contexts in which each type may be instantiated are collected in
+<<sec-calling-restrictions>>.
+
 ==== Extern objects
 
 // Added

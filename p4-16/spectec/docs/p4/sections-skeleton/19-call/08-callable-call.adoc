@@ -20,6 +20,10 @@ ${rulegroup-dispatch-prose: Call_eval}
 The following subsections describe the type checking and evaluation of callable
 calls for different types of callees.
 
+// Added
+The contexts from which each kind of callee may be called are collected in
+<<sec-calling-restrictions>>.
+
 [#sec-call-action]
 ==== Actions
 
