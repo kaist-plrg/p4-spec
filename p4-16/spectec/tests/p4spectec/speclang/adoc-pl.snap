@@ -1,3 +1,6 @@
+---
+source: test-driver/tests/speclang.rs
+---
 xref:ite[``X~t~`` if ``b`` otherwise ``X~f~``]
 
 . If ``b`` is equal to ``true``: return ``X~t~``.

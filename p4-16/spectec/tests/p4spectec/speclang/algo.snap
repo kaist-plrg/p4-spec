@@ -1,3 +1,6 @@
+---
+source: test-driver/tests/speclang.rs
+---
 var b : bool
 
 var i : int
