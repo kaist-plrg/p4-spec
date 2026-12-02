@@ -1,0 +1,4 @@
+# Executable, corpus logs, and snapshots pending review
+/bin/
+/logs/
+*.snap.new

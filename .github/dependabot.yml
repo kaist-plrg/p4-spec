@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The P4 Language Consortium
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Propose moving the P4-SpecTec toolchain submodule to its latest main
+version: 2
+updates:
+  - package-ecosystem: gitsubmodule
+    directory: /
+    allow:
+      - dependency-name: p4-16/spectec/p4spectec
+    schedule:
+      interval: weekly

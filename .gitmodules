@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The P4 Language Consortium
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[submodule "p4-16/spectec/p4spectec"]
+	path = p4-16/spectec/p4spectec
+	url = https://github.com/kaist-plrg/p4-spectec
+[submodule "p4-16/spectec/tests/p4/p4c"]
+	path = p4-16/spectec/tests/p4/p4c
+	url = https://github.com/p4lang/p4c

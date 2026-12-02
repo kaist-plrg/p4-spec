@@ -1,0 +1,7 @@
+# P4-SpecTec sources carry no per-file headers; files with their own keep them
+version = 1
+
+[[annotations]]
+path = "p4-16/spectec/**"
+SPDX-FileCopyrightText = "2026 The P4 Language Consortium"
+SPDX-License-Identifier = "Apache-2.0"

@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The P4 Language Consortium
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Team names are placeholders until p4lang creates the teams
+
+# The SpecTec specification and its document sources: the usual change process
+/p4-16/spectec/spec/ @p4lang/p4-key-committers
+/p4-16/spectec/docs/ @p4lang/p4-key-committers
+
+# Corpora, snapshots, build, and the toolchain pin: SpecTec maintainers
+/p4-16/spectec/tests/ @p4lang/p4-spectec-maintainers
+/p4-16/spectec/p4spectec @p4lang/p4-spectec-maintainers
+/p4-16/spectec/Makefile @p4lang/p4-spectec-maintainers
+/p4-16/spectec/Dockerfile @p4lang/p4-spectec-maintainers

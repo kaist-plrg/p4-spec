@@ -1,0 +1,151 @@
+# SPDX-FileCopyrightText: 2026 The P4 Language Consortium
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# The checks of p4lang/p4-spectec, run on changes to the SpecTec specification,
+# its corpora, or the pinned toolchain
+name: SpecTec
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['p4-16/spectec/**', '.gitmodules', '.github/workflows/spectec.yml']
+  push:
+    paths: ['p4-16/spectec/**', '.gitmodules', '.github/workflows/spectec.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spectec-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: p4-16/spectec
+
+jobs:
+  build-and-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - name: Select the pinned Rust toolchain
+        working-directory: p4-16/spectec/p4spectec
+        run: rustup show
+
+      - name: Cache Rust dependencies and build output
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            p4-16/spectec/p4spectec/target
+          key: spectec-build-lint-${{ runner.os }}-${{ hashFiles('p4-16/spectec/p4spectec/rust-toolchain.toml', 'p4-16/spectec/p4spectec/Cargo.lock') }}
+
+      - name: Build and lint
+        run: make debug lint
+
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - name: Select the pinned Rust toolchain
+        working-directory: p4-16/spectec/p4spectec
+        run: rustup show
+
+      - name: Cache Rust dependencies and build output
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            p4-16/spectec/p4spectec/target
+          key: spectec-test-${{ runner.os }}-${{ hashFiles('p4-16/spectec/p4spectec/rust-toolchain.toml', 'p4-16/spectec/p4spectec/Cargo.lock') }}
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@nextest
+
+      - name: Check formatting
+        run: make fmt-check
+
+      - name: Build API documentation
+        run: make rustdoc
+
+      - name: Run integration tests
+        run: make test PROFILE=ci
+
+      - name: Check that acceptance leaves fixtures unchanged
+        run: |
+          git -C p4spectec diff --exit-code -- test-driver tests
+          git diff --exit-code -- tests
+
+  generate-specification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - name: Select the pinned Rust toolchain
+        working-directory: p4-16/spectec/p4spectec
+        run: rustup show
+
+      - name: Cache Rust dependencies and build output
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            p4-16/spectec/p4spectec/target
+          key: spectec-spec-${{ runner.os }}-${{ hashFiles('p4-16/spectec/p4spectec/rust-toolchain.toml', 'p4-16/spectec/p4spectec/Cargo.lock') }}
+
+      - name: Install native and document dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential ruby-dev python3
+          sudo gem install asciidoctor asciidoctor-pdf rouge --no-document
+
+      - name: Render P4 HTML specifications
+        run: make p4spec-draft-html p4spec-release-html
+
+      - name: Summarize missing prose and splice diagnostics
+        run: |
+          {
+            echo '```'
+            head -n 1 docs/p4/text.missing
+            grep -oE '^[a-z]+\[[a-z/-]+\]' docs/p4/splice.missing | sort | uniq -c || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Render P4 release PDF
+        if: github.event_name != 'pull_request'
+        run: make p4spec-release
+
+      - name: Upload the generated specification
+        uses: actions/upload-artifact@v4
+        with:
+          name: spectec-spec
+          path: |
+            p4-16/spectec/docs/p4/P4-16-spec-release.html
+            p4-16/spectec/docs/p4/P4-16-spec-release.pdf
+            p4-16/spectec/docs/p4/splice.missing
+            p4-16/spectec/docs/p4/text.missing
+          if-no-files-found: ignore
